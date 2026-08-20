@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#d96c8a">
+<title>Arielle Boutique</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fff6f8;color:#4b3940}
+header{background:linear-gradient(135deg,#d96c8a,#ef9fb5);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+h1{margin:0;font-size:25px}.sub{opacity:.9;margin-top:5px}
+.container{padding:16px;max-width:650px;margin:auto}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-12px}
+.card{background:white;border-radius:16px;padding:15px;box-shadow:0 3px 12px #00000010}.label{font-size:12px;color:#8b747c}.value{font-size:21px;font-weight:700;margin-top:5px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+button{border:0;border-radius:15px;padding:16px;background:white;box-shadow:0 3px 12px #00000010;color:#5b414a;font-weight:700;font-size:15px}
+button.main{background:#d96c8a;color:white}
+section{display:none;background:white;margin-top:18px;padding:17px;border-radius:18px;box-shadow:0 3px 12px #00000010}
+section.active{display:block}h2{margin:0 0 14px;font-size:19px;color:#b74f6d}
+input,select{width:100%;padding:13px;margin:6px 0 10px;border:1px solid #ead5dc;border-radius:11px;font-size:16px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{width:100%;margin-top:6px}
+.list{margin-top:10px}.item{padding:11px 0;border-bottom:1px solid #f0e1e5}.item:last-child{border:0}
+.small{font-size:12px;color:#8b747c}.empty{text-align:center;color:#9a858c;padding:15px}
+.back{background:#fce8ee;color:#b74f6d;box-shadow:none;margin-bottom:12px;padding:10px 14px}
+</style>
+</head>
+<body>
+<header><h1>🌸 Arielle Boutique</h1><div class="sub">Sistema da sua loja</div></header>
+<div class="container">
+<div class="cards">
+<div class="card"><div class="label">Vendas</div><div class="value" id="total">R$ 0,00</div></div>
+<div class="card"><div class="label">Peças vendidas</div><div class="value" id="pecas">0</div></div>
+</div>
+
+<div class="menu">
+<button class="main" onclick="show('venda')">🛍️ Nova venda</button>
+<button onclick="show('produtos')">📦 Produtos</button>
+<button onclick="show('clientes')">👩 Clientes</button>
+<button onclick="show('relatorio')">📊 Relatório</button>
+</div>
+
+<section id="venda">
+<button class="back" onclick="home()">← Voltar</button><h2>Nova venda</h2>
+<input id="vp" placeholder="Produto">
+<div class="row"><input id="vq" type="number" min="1" value="1" placeholder="Quantidade"><input id="vu" type="number" step=".01" placeholder="Preço unitário"></div>
+<select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option><option>Fiado</option></select>
+<button class="main full" onclick="addVenda()">Registrar venda</button>
+<div class="list" id="vendas"></div>
+</section>
+
+<section id="produtos">
+<button class="back" onclick="home()">← Voltar</button><h2>Produtos</h2>
+<input id="pn" placeholder="Nome do produto">
+<div class="row"><input id="pc" type="number" step=".01" placeholder="Preço de custo"><input id="pv" type="number" step=".01" placeholder="Preço de venda"></div>
+<input id="pe" type="number" min="0" placeholder="Quantidade em estoque">
+<button class="main full" onclick="addProduto()">Cadastrar produto</button>
+<div class="list" id="produtosLista"></div>
+</section>
+
+<section id="clientes">
+<button class="back" onclick="home()">← Voltar</button><h2>Clientes</h2>
+<input id="cn" placeholder="Nome">
+<input id="cw" placeholder="WhatsApp">
+<button class="main full" onclick="addCliente()">Cadastrar cliente</button>
+<div class="list" id="clientesLista"></div>
+</section>
+
+<section id="relatorio">
+<button class="back" onclick="home()">← Voltar</button><h2>Relatório</h2>
+<div class="item"><b>Faturamento:</b> <span id="rTotal">R$ 0,00</span></div>
+<div class="item"><b>Peças vendidas:</b> <span id="rPecas">0</span></div>
+<div class="item"><b>Lucro bruto:</b> <span id="rLucro">R$ 0,00</span></div>
+<button onclick="limpar()" style="margin-top:15px;background:#fce8ee;color:#b74f6d">Limpar dados de teste</button>
+</section>
+</div>
+<script>
+const key='arielle_boutique_v1';
+let db=JSON.parse(localStorage.getItem(key)||'{"vendas":[],"produtos":[],"clientes":[]}');
+const br=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function save(){localStorage.setItem(key,JSON.stringify(db));render()}
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');render()}
+function home(){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));render()}
+function addVenda(){
+ let p=vp.value.trim(),q=+vq.value,u=+vu.value;if(!p||!q||!u)return alert('Preencha produto, quantidade e preço.');
+ db.vendas.unshift({p,q,u,pag:pag.value,data:new Date().toLocaleDateString('pt-BR')});vp.value='';vq.value=1;vu.value='';save();alert('Venda registrada! 🌸');
+}
+function addProduto(){
+ let n=pn.value.trim(),c=+pc.value,v=+pv.value,e=+pe.value;if(!n||!v)return alert('Informe produto e preço de venda.');
+ db.produtos.unshift({n,c,v,e});pn.value='';pc.value='';pv.value='';pe.value='';save();
+}
+function addCliente(){
+ let n=cn.value.trim(),w=cw.value.trim();if(!n)return alert('Informe o nome.');
+ db.clientes.unshift({n,w});cn.value='';cw.value='';save();
+}
+function render(){
+ let total=db.vendas.reduce((a,x)=>a+x.q*x.u,0),pecas=db.vendas.reduce((a,x)=>a+x.q,0);
+ let lucro=db.vendas.reduce((a,x)=>{let pr=db.produtos.find(p=>p.n.toLowerCase()===x.p.toLowerCase());return a+x.q*(x.u-(pr?pr.c:0))},0);
+ document.getElementById('total').textContent=br(total);document.getElementById('pecas').textContent=pecas;
+ document.getElementById('rTotal').textContent=br(total);document.getElementById('rPecas').textContent=pecas;document.getElementById('rLucro').textContent=br(lucro);
+ document.getElementById('vendas').innerHTML=db.vendas.length?db.vendas.map(x=>`<div class="item"><b>${x.p}</b> — ${x.q}x ${br(x.u)}<div class="small">${x.pag} • ${x.data}</div></div>`).join(''):'<div class="empty">Nenhuma venda ainda.</div>';
+ document.getElementById('produtosLista').innerHTML=db.produtos.length?db.produtos.map(x=>`<div class="item"><b>${x.n}</b><br>${br(x.v)} • Estoque: ${x.e||0}</div>`).join(''):'<div class="empty">Nenhum produto cadastrado.</div>';
+ document.getElementById('clientesLista').innerHTML=db.clientes.length?db.clientes.map(x=>`<div class="item"><b>${x.n}</b><br><span class="small">${x.w||'Sem WhatsApp'}</span></div>`).join(''):'<div class="empty">Nenhum cliente cadastrado.</div>';
+}
+function limpar(){if(confirm('Apagar todos os dados de teste?')){db={vendas:[],produtos:[],clientes:[]};save()}}
+render();
+</script>
+</body>
+</html>
